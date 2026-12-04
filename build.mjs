@@ -24,7 +24,10 @@ export function build(out = "dist") {
 </html>
 `,
   );
-  writeFileSync(`${out}/api/v1/prices.json`, JSON.stringify(products, null, 2));
+  const prices = JSON.stringify(products, null, 2);
+  writeFileSync(`${out}/api/v1/prices.json`, prices);
+  // Legacy path: the checkout and the Uptimy monitor still read /api/prices.json.
+  writeFileSync(`${out}/api/prices.json`, prices);
   return products.length;
 }
 
