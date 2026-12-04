@@ -1,0 +1,5 @@
+[
+  { "id": "espresso", "name": "Espresso beans", "price": 14 },
+  { "id": "filter", "name": "Filter roast", "price": 12 },
+  { "id": "grinder", "name": "Hand grinder", "price": 49 }
+]

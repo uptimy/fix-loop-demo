@@ -1,0 +1,16 @@
+# The Uptimy setup for this demo. Apply it once with:
+#   uptimyctl apply -f uptimy.yaml
+version: 2
+monitors:
+  - name: Acme storefront
+    target: https://uptimy.github.io/fix-loop-demo/
+    tags: [fix-loop-demo]
+  - name: Acme prices API
+    target: https://uptimy.github.io/fix-loop-demo/api/prices.json
+    tags: [fix-loop-demo]
+fixes:
+  - name: Coding agent fixes the Acme store
+    agent: { github: github }   # the connected GitHub integration (this repo)
+    page: { onCall: Primary }   # your on-call schedule's name
+    tags: [fix-loop-demo]
+    maxFixAttempts: 1           # page after one deploy that didn't fix it (default 3)

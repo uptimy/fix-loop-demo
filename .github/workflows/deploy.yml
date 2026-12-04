@@ -1,0 +1,62 @@
+name: Deploy
+
+# Every push to main: test, build, publish to GitHub Pages, record the deploy
+# in Uptimy and verify the store from every region. A red verify means the
+# deploy broke production; Uptimy's monitors open the incident.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      UPTIMYCTL_API_KEY: ${{ secrets.UPTIMYCTL_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uptimyctl
+        run: curl -sSfL https://raw.githubusercontent.com/uptimy/uptimyctl/master/scripts/install.sh | sudo bash
+      - name: Record the deploy
+        run: |
+          uptimyctl deploy start --service acme-store --monitors tag:fix-loop-demo \
+            --status succeeded --version "${GITHUB_SHA::7}" \
+            --author "${{ github.event.head_commit.author.name || github.actor }}" \
+            --url "${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
+      - name: Verify from every region
+        run: uptimyctl verify --monitors tag:fix-loop-demo --within 5m
