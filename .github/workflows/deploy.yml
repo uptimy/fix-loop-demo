@@ -51,12 +51,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install uptimyctl
+        if: env.UPTIMYCTL_API_KEY != ''
         run: curl -sSfL https://raw.githubusercontent.com/uptimy/uptimyctl/master/scripts/install.sh | sudo bash
       - name: Record the deploy
+        if: env.UPTIMYCTL_API_KEY != ''
         run: |
           uptimyctl deploy start --service acme-store --monitors tag:fix-loop-demo \
             --status succeeded --version "${GITHUB_SHA::7}" \
             --author "${{ github.event.head_commit.author.name || github.actor }}" \
             --url "${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
       - name: Verify from every region
+        if: env.UPTIMYCTL_API_KEY != ''
         run: uptimyctl verify --monitors tag:fix-loop-demo --within 5m
