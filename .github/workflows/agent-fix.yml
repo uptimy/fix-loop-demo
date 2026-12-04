@@ -32,9 +32,10 @@ jobs:
           git config --global user.name "claude[bot]"
           git config --global user.email "claude[bot]@users.noreply.github.com"
           git checkout -b "fix/issue-${{ github.event.issue.number }}"
+      # Without github_token, the action exchanges the job's OIDC token for a
+      # Claude GitHub App token, so the PR is opened by the app: the uptimy
+      # org doesn't let the workflow's own token open pull requests.
       - uses: anthropics/claude-code-action@v1
-        env:
-          GH_TOKEN: ${{ github.token }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
