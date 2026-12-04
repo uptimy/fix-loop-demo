@@ -1,0 +1,27 @@
+name: Uptimy setup
+
+# Applies uptimy.yaml (monitors and the fix workflow) to the workspace the
+# UPTIMYCTL_API_KEY secret belongs to, whenever the file changes.
+
+on:
+  push:
+    branches: [main]
+    paths: [uptimy.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    env:
+      UPTIMYCTL_API_KEY: ${{ secrets.UPTIMYCTL_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uptimyctl
+        run: curl -sSfL https://raw.githubusercontent.com/uptimy/uptimyctl/master/scripts/install.sh | sudo bash
+      - name: On-call schedules
+        run: uptimyctl on-call
+      - name: Apply
+        run: uptimyctl apply -f uptimy.yaml --yes
