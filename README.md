@@ -16,3 +16,5 @@ agent opens a pull request with the fix, and the next deploy resolves it.
   (`uptimyctl apply -f uptimy.yaml`).
 
 Guide: https://www.upti.my/docs/guides/software-factory
+
+The store is a demo for Uptimy videos; it sells nothing.
