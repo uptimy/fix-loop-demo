@@ -13,3 +13,12 @@ test("the storefront lists every product", () => {
     assert.match(html, new RegExp(name));
   }
 });
+
+test("the prices API is served at /api/prices.json and /api/v1/prices.json", () => {
+  const out = mkdtempSync(join(tmpdir(), "store-"));
+  build(out);
+  const legacy = readFileSync(join(out, "api/prices.json"), "utf8");
+  const v1 = readFileSync(join(out, "api/v1/prices.json"), "utf8");
+  assert.equal(legacy, v1);
+  assert.equal(JSON.parse(legacy).length, 3);
+});
