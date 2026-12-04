@@ -1,11 +1,11 @@
-// Builds the Acme store into dist/: the storefront page and the prices API
-// the checkout reads. GitHub Pages serves dist/ as it is.
+// Builds the Acme store into dist/: the storefront page and the versioned
+// prices API (/api/v1). GitHub Pages serves dist/ as it is.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export function build(out = "dist") {
   const products = JSON.parse(readFileSync("src/products.json", "utf8"));
-  mkdirSync(`${out}/api`, { recursive: true });
+  mkdirSync(`${out}/api/v1`, { recursive: true });
 
   const rows = products
     .map((p) => `<li>${p.name} <strong>$${p.price}</strong></li>`)
@@ -24,7 +24,7 @@ export function build(out = "dist") {
 </html>
 `,
   );
-  writeFileSync(`${out}/api/prices.json`, JSON.stringify(products, null, 2));
+  writeFileSync(`${out}/api/v1/prices.json`, JSON.stringify(products, null, 2));
   return products.length;
 }
 
