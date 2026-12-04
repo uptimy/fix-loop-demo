@@ -32,5 +32,5 @@ export function build(out = "dist") {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(`Built ${build("dist/store")} products into dist/store/`);
+  console.log(`Built ${build()} products into dist/`);
 }
