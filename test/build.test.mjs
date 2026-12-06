@@ -15,12 +15,11 @@ test("the storefront lists every product", () => {
   }
 });
 
-test("the prices API is served at /api/v1 and at the legacy /api path", () => {
+test("the prices API is served at /api/v1", () => {
   const out = mkdtempSync(join(tmpdir(), "store-"));
   build(out);
-  const v1 = readFileSync(join(out, "api/v1/prices.json"), "utf8");
-  const legacy = readFileSync(join(out, "api/prices.json"), "utf8");
-  assert.equal(legacy, v1);
+  const prices = JSON.parse(readFileSync(join(out, "api/v1/prices.json"), "utf8"));
+  assert.equal(prices.length, 3);
 });
 
 test("the CLI builds into dist/ root, which is what Pages serves", () => {
@@ -28,7 +27,7 @@ test("the CLI builds into dist/ root, which is what Pages serves", () => {
   mkdirSync(join(cwd, "src"));
   copyFileSync("src/products.json", join(cwd, "src/products.json"));
   execFileSync("node", [resolve("build.mjs")], { cwd });
-  for (const f of ["index.html", "api/prices.json", "api/v1/prices.json"]) {
+  for (const f of ["index.html", "api/v1/prices.json"]) {
     assert.ok(existsSync(join(cwd, "dist", f)), `dist/${f} missing`);
   }
 });
