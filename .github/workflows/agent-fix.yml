@@ -1,9 +1,11 @@
 name: Agent fix
 
 # Uptimy opens an issue labelled ai-fix when production breaks; its body is
-# the fix prompt. Claude Code reads it, fixes the repo on a branch and opens
-# a pull request. It never merges or deploys: a person merges, and the
-# deploy after the merge is the fix attempt Uptimy counts.
+# the fix prompt. Claude Code reads it, fixes the repo on a branch, opens a
+# pull request and turns on auto-merge. It never merges by itself: `main`
+# requires the Test check and an approving review from CodeRabbit, the
+# reviewer agent, before GitHub merges. The deploy after the merge is the
+# fix attempt Uptimy counts.
 
 on:
   issues:
@@ -48,5 +50,7 @@ jobs:
             `npm test` and `npm run build`. Commit, push the branch, and open a pull request
             against main with `gh pr create`, titled "Fix: <what broke>", whose description says
             what broke, why, and "Refs #${{ github.event.issue.number }}" (not "Fixes": Uptimy closes
-            the issue when the incident resolves). Don't merge it.
-          claude_args: "--max-turns 30 --allowedTools 'Edit,Write,Read,Glob,Grep,Bash(git:*),Bash(npm:*),Bash(node:*),Bash(gh pr create:*)'"
+            the issue when the incident resolves). Then turn on auto-merge with
+            `gh pr merge --auto --squash`: GitHub merges once the tests pass and the reviewer
+            approves. Don't merge it any other way.
+          claude_args: "--max-turns 30 --allowedTools 'Edit,Write,Read,Glob,Grep,Bash(git:*),Bash(npm:*),Bash(node:*),Bash(gh pr create:*),Bash(gh pr merge --auto:*)'"

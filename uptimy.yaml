@@ -12,5 +12,4 @@ fixes:
   - name: Coding agent fixes the Acme store
     agent: { github: github }   # the connected GitHub integration (this repo)
     page: { onCall: Primary }   # your on-call schedule's name
-    tags: [fix-loop-demo]
-    maxFixAttempts: 1           # page after one deploy that didn't fix it (default 3)
+    tags: [fix-loop-demo]       # pages after 30 minutes or 3 fix attempts

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit is the reviewer agent: it reviews every pull request, the coding
+# agent's included, and approves when it finds nothing blocking. `main`
+# requires that approval and the Test check; the coding agent turns on
+# auto-merge, so GitHub merges as soon as both are in.
+language: en-US
+reviews:
+  profile: chill
+  poem: false
+  sequence_diagrams: false
+  auto_approvals:
+    enabled: true
+  auto_review:
+    enabled: true
+    drafts: false
